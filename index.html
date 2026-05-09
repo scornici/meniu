@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meniul casei</title>
+<style>
+  :root {
+    --cream: #f5f0e6;
+    --cream-deep: #ebe3d2;
+    --ink: #2b2a26;
+    --ink-soft: #524f47;
+    --ink-faint: #8a8579;
+    --terra: #c1583a;
+    --olive: #6b7a3f;
+    --rose: #e8d5c4;
+    --warn: #d97a3a;
+    --line: #d9d0bd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 400;
+    line-height: 1.5;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ui {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  header { margin-bottom: 32px; }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: clamp(40px, 8vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  h1 .amp { color: var(--terra); }
+
+  .subtitle {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 14px;
+    max-width: 520px;
+  }
+
+  .day-bar {
+    margin-top: 28px;
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .day-label {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+  }
+
+  .day-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .day-pill {
+    background: transparent;
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 0;
+    -webkit-appearance: none;
+  }
+
+  .day-pill.active {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+
+  .day-pill .count {
+    font-size: 10px;
+    background: var(--terra);
+    color: var(--cream);
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-weight: 500;
+    min-width: 16px;
+    text-align: center;
+  }
+  .day-pill .count.zero { display: none; }
+
+  .day-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+
+  .day-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    -webkit-appearance: none;
+  }
+
+  .sync-status {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--olive);
+  }
+
+  .sync-dot.saving { background: var(--warn); }
+  .sync-dot.error { background: var(--terra); }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    margin: 32px 0 0;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .tab {
+    background: transparent;
+    border: none;
+    padding: 14px 24px 14px 0;
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink-faint);
+    cursor: pointer;
+    position: relative;
+    margin-right: 24px;
+    -webkit-appearance: none;
+  }
+
+  .tab .num {
+    font-size: 11px;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    color: var(--ink-faint);
+    margin-right: 10px;
+    vertical-align: super;
+    position: relative;
+    top: -6px;
+  }
+
+  .tab.active { color: var(--ink); }
+  .tab.active .num { color: var(--terra); }
+
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 24px;
+    bottom: -2px;
+    height: 4px;
+    background: var(--terra);
+  }
+
+  .tab .selected-tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--terra);
+    background: var(--rose);
+    padding: 2px 7px;
+    border-radius: 999px;
+    vertical-align: middle;
+  }
+
+  .person-panel { display: none; padding-top: 28px; }
+  .person-panel.active { display: block; }
+
+  .category { margin-bottom: 40px; }
+
+  .cat-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .cat-num {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--terra);
+  }
+
+  .cat-title {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .cat-subtitle {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin-left: auto;
+  }
+
+  .dishes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0;
+  }
+
+  .dish {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .dish.checked { background: var(--rose); }
+
+  .dish.has-warn::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 2px;
+    background: var(--warn);
+  }
+
+  .check {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--ink-soft);
+    flex-shrink: 0;
+    margin-top: 2px;
+    position: relative;
+    background: var(--cream);
+  }
+
+  .dish.checked .check {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .dish.checked .check::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 6px;
+    height: 12px;
+    border: solid var(--cream);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .dish-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dish-name {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .dish.checked .dish-name {
+    text-decoration: line-through;
+    text-decoration-color: var(--terra);
+  }
+
+  .dish-ingredients {
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-style: italic;
+    line-height: 1.35;
+    margin-top: 3px;
+    font-family: Georgia, serif;
+  }
+
+  .dish-warn {
+    font-size: 11px;
+    color: var(--warn);
+    font-style: italic;
+    margin-top: 5px;
+    line-height: 1.35;
+    font-family: Georgia, serif;
+  }
+
+  .dish-warn::before { content: '※ '; }
+
+  .dish-day {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--terra);
+    font-weight: 600;
+    margin-top: 5px;
+  }
+
+  .summary {
+    margin-top: 48px;
+    padding: 24px 20px;
+    background: var(--cream-deep);
+    border: 1px solid var(--line);
+  }
+
+  .summary h3 {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 20px;
+    margin-bottom: 18px;
+    color: var(--ink);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+
+  .summary-day {
+    background: var(--cream);
+    padding: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .summary-day-name {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+  }
+
+  .summary-day-list {
+    list-style: none;
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .summary-day-list li {
+    padding: 3px 0;
+    line-height: 1.35;
+  }
+
+  .person-tag {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .person-tag.grozi { background: var(--terra); }
+  .person-tag.ralu { background: var(--olive); }
+
+  .summary-empty {
+    color: var(--ink-faint);
+    font-style: italic;
+    font-family: Georgia, serif;
+    font-size: 13px;
+  }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  footer .ornament {
+    font-family: Georgia, serif;
+    font-style: italic;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 14px;
+    color: var(--terra);
+  }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 16px 40px; }
+    .tab { font-size: 20px; padding: 12px 16px 12px 0; margin-right: 16px; }
+    .tab .num { font-size: 10px; margin-right: 6px; }
+    .dishes { grid-template-columns: 1fr; }
+    .day-actions { margin-left: 0; }
+    .cat-subtitle { margin-left: 0; flex-basis: 100%; }
+    h1 { font-size: 42px; }
+    .dish { padding: 14px 10px; }
+    .check { width: 22px; height: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header>
+    <div class="meta">
+      <span>Meniul casei · ediția săptămânii</span>
+      <span class="sync-status" id="sync-status">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span id="sync-text">sincronizat</span>
+      </span>
+    </div>
+    <h1>Ce mâncăm <span class="amp">săptămâna</span> asta</h1>
+    <p class="subtitle">Bifează ce vrei. Alege ziua. Se sincronizează între voi.</p>
+
+    <div class="day-bar">
+      <span class="day-label">Ziua activă</span>
+      <div class="day-pills" id="day-pills"></div>
+      <div class="day-actions">
+        <button class="day-action-btn" id="clear-day">Golește ziua</button>
+        <button class="day-action-btn" id="reset-all">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-person="grozi">
+      <span class="num">01</span>Grozi<span class="selected-tag" id="grozi-count" style="display:none"></span>
+    </button>
+    <button class="tab" data-person="ralu">
+      <span class="num">02</span>Ralu<span class="selected-tag" id="ralu-count" style="display:none"></span>
+    </button>
+  </div>
+
+  <div id="grozi-panel" class="person-panel active"></div>
+  <div id="ralu-panel" class="person-panel"></div>
+
+  <div class="summary">
+    <h3>Săptămâna pe scurt</h3>
+    <div class="summary-grid" id="summary-grid"></div>
+  </div>
+
+  <footer>
+    <span>Maria · 2026</span>
+    <span class="ornament">the kitchen remembers</span>
+    <span>Casa Grozi & Ralu</span>
+  </footer>
+</div>
+
+<script>
+const DAYS = [
+  { key: 'lun', label: 'Luni' },
+  { key: 'mar', label: 'Marți' },
+  { key: 'mie', label: 'Miercuri' },
+  { key: 'joi', label: 'Joi' },
+  { key: 'vin', label: 'Vineri' },
+  { key: 'sam', label: 'Sâmbătă' },
+  { key: 'dum', label: 'Duminică' },
+];
+
+const GROZI_MENU = [
+  { cat: 'Mic dejun', subtitle: 'începutul zilei', dishes: [
+    ['Breakfast wrap cu omletă, șuncă, cașcaval', 'lipie, ouă, șuncă, cașcaval, legume'],
+    ['Breakfast sandwich cu avocado și salami', 'pâine, avocado, salami, roșii uscate'],
+    ['Ouă fierte cu legume și cârnăciori', 'ouă, cârnăciori pui, legume crude'],
+    ['Brioșe sărate cu ou, spanac și feta', 'ouă, spanac, feta, făină'],
+    ['Greek yogurt bowl cu fructe și miere', 'iaurt grecesc, fructe, miere, semințe'],
+    ['Overnight oats carrot cake', 'ovăz, lapte, morcov, scorțișoară'],
+    ['Egg muffins', 'ouă, brânză, legume, ierburi'],
+    ['Quesadilla breakfast', 'tortilla, ouă, mozzarella, pui'],
+    ['Iaurt cu granola și fructe', 'iaurt, granola, fructe, miere'],
+    ['Clătite sărate fluffy', 'făină, ouă, iaurt, brânză'],
+    ['Mini burrito bowls de mic dejun', 'orez, fasole, ou, avocado'],
+    ['Cottage cheese bowl sărat', 'cottage cheese, castravete, roșii, ierburi'],
+    ['Shakshuka rapidă', 'roșii, ardei, ou, paprika'],
+    ['Orez cu lapte și scorțișoară', 'orez, lapte, scorțișoară, vanilie'],
+    ['Banana oat pancakes', 'banane, ovăz, ouă, lapte'],
+    ['Toasted wraps cu mozzarella și ou', 'lipie, mozzarella, ou, roșii'],
+  ]},
+  { cat: 'Prânz / cină', subtitle: 'masa principală', dishes: [
+    ['Orzo cu chorizo, pui, cartofi dulci', 'orzo, chorizo, pui, kapia, păstăi'],
+    ['Tacos cu pui, salsa și bean salad', 'tortilla, pui, fasole, porumb, lime'],
+    ['Noodles cu vită, broccoli și peanut butter', 'tăiței, vită, broccoli, peanut butter, soia'],
+    ['Cartofi dulci cu miso și miere + pui', 'cartof dulce, miso, miere, pui'],
+    ['Curry de linte și carne cu orez', 'orez, linte, carne tocată, lapte cocos'],
+    ['Spring rolls cu legume și proteină', 'foi orez, vermicelli, legume, pui/creveți'],
+    ['Halloumi grill & chicken gyros bowl', 'halloumi, pui, orez, tzatziki'],
+    ['Lasagna clasică cu legume', 'foi lasagna, carne, roșii, bechamel'],
+    ['Shepherd\u2019s pie', 'carne tocată, mazăre, morcov, piure'],
+    ['Gnocchi cu pesto de spanac', 'gnocchi, spanac, parmezan, nuci'],
+    ['Lemon butter chicken cu garnitură', 'pui, unt, lămâie, usturoi, pătrunjel'],
+    ['Chicken gyros wraps', 'lipie, pui, salată, iaurt, usturoi'],
+    ['Burrito bowls', 'orez, fasole, pui, avocado, mozzarella'],
+    ['Quesadilla cu pui și mozzarella', 'tortilla, pui, mozzarella, ardei'],
+    ['Rice bowls asiatice', 'orez, pui/vită, broccoli, soia, susan'],
+    ['Sticky chicken cu orez și castraveți', 'pui, soia, miere, ghimbir, orez'],
+    ['Pasta creamy cu dovlecel și proteină', 'paste, dovlecel, smântână, parmezan, pui'],
+    ['Paste lemon chicken', 'paste, pui, lămâie, smântână, parmezan'],
+    ['Burger bowls', 'vită tocată, salată, cașcaval, cartofi'],
+    ['Chili cu carne și legume', 'carne tocată, fasole, roșii, paprika'],
+    ['Loaded sweet potatoes', 'cartof dulce, fasole, pui, mozzarella'],
+    ['Chicken tenders cu cartofi wedges', 'pui, panko, ouă, cartofi'],
+    ['Tortilla bake', 'tortilla, pui, fasole, mozzarella, smântână'],
+    ['Pizza pe lipie', 'lipie, sos roșii, mozzarella, șuncă/legume'],
+    ['Tacos crocante la cuptor', 'tortilla, pui/vită, fasole, mozzarella'],
+    ['Crispy rice bowls', 'orez prăjit, pui/ton, avocado, alge'],
+    ['Bowl mediteranean cu hummus', 'hummus, năut, vinete, dovlecel, lipie'],
+    ['Pui marinat în iaurt și ierburi', 'pui, iaurt, usturoi, lămâie, oregano'],
+    ['Meatballs cu mashed potatoes', 'carne tocată, ou, pesmet, cartofi, sos roșii'],
+    ['Curry cocos cu pui', 'pui, lapte cocos, ghimbir, curry, lime'],
+    ['Poke-inspired cooked bowls', 'orez, pui/ton, edamame, avocado, alge'],
+    ['Wrapuri Caesar cu pui', 'lipie, pui, salată, parmezan, dressing'],
+    ['Orez prăjit cu ou și proteină', 'orez, ou, pui/vită, mazăre, soia'],
+    ['Supă cremă + grilled cheese strips', 'supă cremă, pâine, cașcaval, unt'],
+    ['Loaded wedges cu sosuri', 'cartofi, pui/vită, mozzarella, iaurt'],
+    ['Clătite gratinate cu ciuperci', 'clătite, ciuperci, cașcaval, sos roșii'],
+  ]},
+  { cat: 'Gustări dulci', subtitle: 'sweet things', dishes: [
+    ['Curmale cu peanut butter și ciocolată', 'curmale, peanut butter, ciocolată, sare'],
+    ['Date bark cu peanut butter', 'curmale, peanut butter, ciocolată, semințe'],
+    ['Banana bread muffins', 'banane, făină, ouă, scorțișoară'],
+    ['Brioșe carrot cake', 'morcov, făină, ouă, scorțișoară, nuci'],
+    ['Energy bites cu ovăz și miere', 'ovăz, peanut butter, miere, ciocolată'],
+    ['Chia pudding', 'chia, lapte, miere, fructe'],
+    ['Frozen yogurt bark', 'iaurt, miere, fructe, granola'],
+    ['Banana oat cookies', 'banane, ovăz, ciocolată, scorțișoară'],
+    ['Rice pudding', 'orez, lapte, zahăr, vanilie'],
+    ['Mere coapte cu scorțișoară', 'mere, scorțișoară, unt, nuci'],
+    ['Oatmeal cups', 'ovăz, banană, ouă, fructe'],
+    ['Cheesecake cups', 'cream cheese, iaurt, biscuiți, fructe'],
+    ['Ciocolată homemade cu nuci', 'ciocolată, nuci, semințe, fructe deshidratate'],
+    ['Brownies', 'ciocolată, unt, ouă, făină, cacao'],
+    ['Apple crumble cups', 'mere, scorțișoară, ovăz, unt'],
+    ['Granola bars homemade', 'ovăz, miere, peanut butter, nuci'],
+  ]},
+  { cat: 'Gustări sărate', subtitle: 'savory bites', dishes: [
+    ['Pizza pockets din foi de orez', 'foi orez, sos roșii, mozzarella, pepperoni'],
+    ['Lipii cu cașcaval pentru airfryer', 'lipie, cașcaval, ierburi, ulei măsline'],
+    ['Hummus + crackers + legume', 'hummus, crackers, legume crude'],
+    ['Mini quesadilla', 'tortilla, mozzarella, pui, ardei'],
+    ['Egg muffins', 'ouă, brânză, legume, ierburi'],
+    ['Chickpeas crispy la cuptor', 'năut, ulei, paprika, oregano'],
+    ['Mini wraps', 'lipie, pui/șuncă, brânză, salată'],
+    ['Cartofi dulci wedges', 'cartofi dulci, ulei, paprika, oregano'],
+    ['Halloumi bites', 'halloumi, ulei, ierburi, lămâie'],
+    ['Rice paper triangles', 'foi orez, brânză, șuncă/pui, legume'],
+    ['Snack box', 'brânză, șuncă, fructe, crackers'],
+    ['Popcorn homemade', 'porumb, ulei, sare, parmezan'],
+    ['Crackers cu cream cheese', 'crackers, cream cheese, legume, ierburi'],
+    ['Mozzarella sticks airfryer', 'mozzarella, panko, ouă, sos roșii'],
+    ['Mini tacos', 'tortilla, pui, brânză, legume'],
+    ['Savory muffins', 'făină, ouă, brânză, spanac'],
+    ['Pigs in a blanket', 'foietaj, cârnăciori, semințe susan'],
+    ['Loaded rice cakes', 'rice cakes, peanut butter, banană, miere'],
+    ['Guacamole cups', 'avocado, lime, ceapă, roșii'],
+    ['Edamame cu sare și lime', 'edamame, sare, lime'],
+  ]},
+];
+
+const W = {
+  HALLOUMI: 'halloumi tradițional adesea nepasteurizat. verifică eticheta sau înlocuiește cu mozzarella prăjită',
+  FETA: 'feta doar din lapte pasteurizat',
+  GUAC: 'fără jalapeño/ardei iute',
+  SNACKBOX: 'mezelurile uscate fermentate doar dacă sunt încălzite. alege șuncă presată sau curcan',
+};
+
+const RALU_MENU = [
+  { cat: 'Vegetable sides', subtitle: 'din cuptor, cu ulei și sare', dishes: [
+    ['Roasted fennel', 'fenicul, ulei măsline, sare, lămâie'],
+    ['Roasted cauliflower', 'conopidă, ulei, sare, paprika dulce'],
+    ['Morcovi copți', 'morcovi, ulei, miere, cimbru'],
+    ['Cartofi copți', 'cartofi, ulei măsline, sare, rozmarin'],
+    ['Cartofi dulci copți', 'cartof dulce, ulei, sare, paprika dulce'],
+    ['Dovlecel copt', 'dovlecel, ulei măsline, usturoi, ierburi'],
+    ['Kapia + ceapă coapte', 'kapia, ceapă, ulei, sare'],
+    ['Sfeclă coaptă', 'sfeclă, ulei măsline, oțet balsamic, sare'],
+    ['Broccoli copt', 'broccoli, ulei, usturoi, sare'],
+    ['Fasole verde fiartă', 'păstăi, sare, unt, lămâie'],
+  ]},
+  { cat: 'Mic dejun', subtitle: 'cu blândețe', dishes: [
+    ['Ouă fierte + cartofi copți + cârnăciori', 'ouă, cartofi, cârnăciori pui/curcan'],
+    ['Scrambled eggs + spanac + cașcaval', 'ouă, spanac, cașcaval, unt'],
+    ['Breakfast wrap cu omletă și legume', 'lipie, ouă, șuncă, cașcaval, legume'],
+    ['Brioșe sărate cu ou și feta', 'ouă, dovlecel, feta, făină', W.FETA],
+    ['Overnight oats cu banană și scorțișoară', 'ovăz, banană, lapte, scorțișoară'],
+    ['Pancakes din ovăz, ou și lapte', 'ovăz, ouă, lapte, banană'],
+    ['Orez cu lapte și miere', 'orez, lapte, miere, vanilie'],
+    ['Iaurt cu fructe și miere', 'iaurt, fructe, miere, semințe'],
+    ['Egg muffins cu carne și legume', 'ouă, carne tocată, legume, brânză'],
+    ['Quesadilla breakfast cu pui și cașcaval', 'tortilla, pui, cașcaval, ouă'],
+    ['Sweet potato hash + ou fiert', 'cartof dulce, ceapă, ou, ierburi'],
+  ]},
+  { cat: 'Băuturi', subtitle: 'pentru cald sau rece', dishes: [
+    ['Smoothie banană + peanut butter + fructe', 'banană, lapte, peanut butter, fructe pădure'],
+    ['Smoothie banană + ovăz + lapte', 'banană, ovăz, lapte, miere'],
+    ['Kefir / iaurt băut', 'kefir sau iaurt băut'],
+    ['Milkshake banană + lapte + miere', 'banană, lapte, miere, vanilie'],
+  ]},
+  { cat: 'Gustări dulci', subtitle: 'cu măsură', dishes: [
+    ['Curmale cu peanut butter și ciocolată bark', 'curmale, peanut butter, ciocolată, sare'],
+    ['Banana bread muffins', 'banane, făină, ouă, scorțișoară'],
+    ['Brioșe carrot cake', 'morcov, făină, ouă, scorțișoară'],
+    ['Apple baked cups', 'mere, scorțișoară, ovăz, unt'],
+    ['Chia pudding cu cacao și curmale', 'chia, lapte, cacao, curmale, miere'],
+    ['Iaurt cu fructe și miere', 'iaurt, fructe, miere, semințe'],
+    ['Frozen yogurt bark', 'iaurt, miere, fructe, granola'],
+    ['Banana oat cookies', 'banane, ovăz, ciocolată'],
+    ['Energy bites', 'ovăz, miere, nuci, ciocolată'],
+    ['Granola bars', 'ovăz, miere, peanut butter, nuci'],
+    ['Baked apples', 'mere, scorțișoară, unt, miere'],
+    ['Oatmeal cups', 'ovăz, banană, ouă, fructe'],
+  ]},
+  { cat: 'Gustări sărate', subtitle: 'cu blândețe', dishes: [
+    ['Năut la cuptor crunchy', 'năut, ulei, paprika dulce, oregano'],
+    ['Pretzel sticks', 'iaurt, făină, sare, semințe'],
+    ['Pizza pockets din foi de orez', 'foi orez, sos roșii, mozzarella, pui'],
+    ['Egg muffins', 'ouă, brânză, legume'],
+    ['Mini quesadilla', 'tortilla, mozzarella, pui'],
+    ['Lipii cu cașcaval la airfryer', 'lipie, cașcaval, ierburi'],
+    ['Chickpeas roasted', 'năut, ulei, sare, paprika'],
+    ['Cartofi wedges airfryer', 'cartofi, ulei, sare, paprika dulce'],
+    ['Halloumi bites', 'halloumi, ulei, ierburi, lămâie', W.HALLOUMI],
+    ['Snack box', 'ou, legume coapte, carne, hummus', W.SNACKBOX],
+    ['Mini wraps cu carne gătită', 'lipie, pui, brânză, salată'],
+    ['Rice paper rolls cu proteină', 'foi orez, vermicelli, legume, pui'],
+    ['Guacamole cups + crackers', 'avocado, lime, roșii, crackers', W.GUAC],
+    ['Mozzarella sticks la cuptor', 'mozzarella, panko, ouă, sos roșii'],
+  ]},
+];
+
+let activeDay = 'lun';
+let activePerson = 'grozi';
+let state = { grozi: {}, ralu: {} };
+
+const STORAGE_KEY = 'meniu-state-v1';
+const ACTIVE_DAY_KEY = 'meniu-active-day-v1';
+
+function setSyncStatus(status) {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-text');
+  dot.className = 'sync-dot';
+  if (status === 'saving') { dot.classList.add('saving'); txt.textContent = 'se salvează…'; }
+  else if (status === 'error') { dot.classList.add('error'); txt.textContent = 'eroare'; }
+  else { txt.textContent = 'sincronizat'; }
+}
+
+async function loadState() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY, true);
+    if (r && r.value) state = JSON.parse(r.value);
+  } catch (e) {}
+  if (!state.grozi) state.grozi = {};
+  if (!state.ralu) state.ralu = {};
+
+  try {
+    const r = await window.storage.get(ACTIVE_DAY_KEY, true);
+    if (r && r.value) activeDay = r.value;
+  } catch (e) {}
+}
+
+let saveTimer = null;
+async function saveState() {
+  setSyncStatus('saving');
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
+      setSyncStatus('ok');
+    } catch (e) {
+      setSyncStatus('error');
+    }
+  }, 400);
+}
+
+async function saveActiveDay() {
+  try {
+    await window.storage.set(ACTIVE_DAY_KEY, activeDay, true);
+  } catch (e) {}
+}
+
+async function refreshFromStorage() {
+  try {
+    const r = await window.storage.get(STORAGE_KEY, true);
+    if (r && r.value) {
+      const newState = JSON.parse(r.value);
+      const newStr = JSON.stringify(newState);
+      const oldStr = JSON.stringify(state);
+      if (newStr !== oldStr) {
+        state = newState;
+        if (!state.grozi) state.grozi = {};
+        if (!state.ralu) state.ralu = {};
+        renderAll();
+      }
+    }
+  } catch (e) {}
+}
+
+function dishKey(cat, name) { return `${cat}::${name}`; }
+
+function getDishDays(person, key) {
+  const v = state[person][key];
+  if (!v) return [];
+  return v.split(',').filter(Boolean);
+}
+
+function setDishDays(person, key, days) {
+  if (days.length === 0) delete state[person][key];
+  else state[person][key] = days.join(',');
+}
+
+function toggleDish(person, key) {
+  const days = getDishDays(person, key);
+  const idx = days.indexOf(activeDay);
+  if (idx >= 0) days.splice(idx, 1);
+  else days.push(activeDay);
+  setDishDays(person, key, days);
+}
+
+function dayLabel(key) {
+  return DAYS.find(d => d.key === key)?.label || key;
+}
+
+function countForDay(person, day) {
+  let n = 0;
+  for (const k in state[person]) {
+    if (state[person][k].split(',').includes(day)) n++;
+  }
+  return n;
+}
+
+function countAllForPerson(person) {
+  return Object.keys(state[person]).filter(k => state[person][k]).length;
+}
+
+function renderDayPills() {
+  const container = document.getElementById('day-pills');
+  container.innerHTML = '';
+  DAYS.forEach(d => {
+    const totalCount = countForDay('grozi', d.key) + countForDay('ralu', d.key);
+    const btn = document.createElement('button');
+    btn.className = 'day-pill ui' + (d.key === activeDay ? ' active' : '');
+    btn.innerHTML = `${d.label} <span class="count ${totalCount === 0 ? 'zero' : ''}">${totalCount}</span>`;
+    btn.addEventListener('click', async () => {
+      activeDay = d.key;
+      await saveActiveDay();
+      renderAll();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function renderPersonPanel(person) {
+  const menu = person === 'grozi' ? GROZI_MENU : RALU_MENU;
+  const panel = document.getElementById(`${person}-panel`);
+  let html = '';
+
+  menu.forEach((category, idx) => {
+    const num = String(idx + 1).padStart(2, '0');
+    html += `<section class="category">
+      <div class="cat-header">
+        <span class="cat-num">${num} —</span>
+        <h2 class="cat-title">${category.cat}</h2>
+        <span class="cat-subtitle">${category.subtitle}</span>
+      </div>
+      <div class="dishes">`;
+
+    category.dishes.forEach(d => {
+      const name = d[0];
+      const ingredients = d[1];
+      const warn = d[2] || null;
+      const key = dishKey(category.cat, name);
+      const days = getDishDays(person, key);
+      const isCheckedToday = days.includes(activeDay);
+
+      let dayBadgeHtml = '';
+      if (days.length > 0) {
+        dayBadgeHtml = `<div class="dish-day">${days.map(dayLabel).join(' · ')}</div>`;
+      }
+
+      html += `<div class="dish${isCheckedToday ? ' checked' : ''}${warn ? ' has-warn' : ''}" data-key="${key}" data-person="${person}">
+        <div class="check"></div>
+        <div class="dish-content">
+          <div class="dish-name">${name}</div>
+          <div class="dish-ingredients">${ingredients}</div>
+          ${warn ? `<div class="dish-warn">${warn}</div>` : ''}
+          ${dayBadgeHtml}
+        </div>
+      </div>`;
+    });
+
+    html += `</div></section>`;
+  });
+
+  panel.innerHTML = html;
+
+  panel.querySelectorAll('.dish').forEach(el => {
+    el.addEventListener('click', async () => {
+      toggleDish(el.dataset.person, el.dataset.key);
+      await saveState();
+      renderAll();
+    });
+  });
+}
+
+function renderTabCounts() {
+  ['grozi', 'ralu'].forEach(p => {
+    const el = document.getElementById(`${p}-count`);
+    const n = countAllForPerson(p);
+    if (n > 0) {
+      el.textContent = `${n} bifate`;
+      el.style.display = '';
+    } else {
+      el.style.display = 'none';
+    }
+  });
+}
+
+function renderSummary() {
+  const grid = document.getElementById('summary-grid');
+  let anyForWeek = false;
+  let html = '';
+
+  DAYS.forEach(d => {
+    const grozi = [];
+    const ralu = [];
+    for (const k in state.grozi) {
+      if (state.grozi[k].split(',').includes(d.key)) grozi.push(k.split('::')[1]);
+    }
+    for (const k in state.ralu) {
+      if (state.ralu[k].split(',').includes(d.key)) ralu.push(k.split('::')[1]);
+    }
+    if (grozi.length === 0 && ralu.length === 0) return;
+    anyForWeek = true;
+
+    html += `<div class="summary-day"><div class="summary-day-name">${d.label}</div><ul class="summary-day-list">`;
+    grozi.forEach(n => html += `<li><span class="person-tag grozi"></span>${n}</li>`);
+    ralu.forEach(n => html += `<li><span class="person-tag ralu"></span>${n}</li>`);
+    html += '</ul></div>';
+  });
+
+  grid.innerHTML = anyForWeek ? html : '<p class="summary-empty">Nimic bifat încă. Începe cu o zi.</p>';
+}
+
+function renderAll() {
+  renderDayPills();
+  renderPersonPanel('grozi');
+  renderPersonPanel('ralu');
+  renderTabCounts();
+  renderSummary();
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.person-panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    activePerson = t.dataset.person;
+    document.getElementById(`${activePerson}-panel`).classList.add('active');
+  });
+});
+
+document.getElementById('clear-day').addEventListener('click', async () => {
+  if (!confirm(`Golești bifele pentru ${dayLabel(activeDay)}?`)) return;
+  ['grozi', 'ralu'].forEach(p => {
+    for (const k in state[p]) {
+      const days = state[p][k].split(',').filter(d => d !== activeDay);
+      if (days.length === 0) delete state[p][k];
+      else state[p][k] = days.join(',');
+    }
+  });
+  await saveState();
+  renderAll();
+});
+
+document.getElementById('reset-all').addEventListener('click', async () => {
+  if (!confirm('Sigur ștergi tot? Toate zilele, ambele persoane.')) return;
+  state = { grozi: {}, ralu: {} };
+  await saveState();
+  renderAll();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refreshFromStorage();
+});
+
+setInterval(() => {
+  if (!document.hidden) refreshFromStorage();
+}, 20000);
+
+(async () => {
+  await loadState();
+  renderAll();
+  setSyncStatus('ok');
+})();
+</script>
+</body>
+</html>

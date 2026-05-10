@@ -1,0 +1,5 @@
+meniu-data.json
+meniu-data.json.tmp
+node_modules/
+.netlify/
+node_modules

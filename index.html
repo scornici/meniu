@@ -724,6 +724,9 @@ let state = { grozi: {}, ralu: {} };
 
 const STORAGE_KEY = 'meniu-state-v1';
 const ACTIVE_DAY_KEY = 'meniu-active-day-v1';
+const CAN_SYNC_REMOTE = window.location.protocol !== 'file:';
+const CAN_USE_SERVER_SYNC = CAN_SYNC_REMOTE && !window.location.hostname.endsWith('github.io');
+const STATE_ENDPOINT = '/.netlify/functions/state';
 
 function setSyncStatus(status) {
   const dot = document.getElementById('sync-dot');
@@ -731,20 +734,47 @@ function setSyncStatus(status) {
   dot.className = 'sync-dot';
   if (status === 'saving') { dot.classList.add('saving'); txt.textContent = 'se salvează…'; }
   else if (status === 'error') { dot.classList.add('error'); txt.textContent = 'eroare'; }
+  else if (status === 'local') { txt.textContent = 'local'; }
   else { txt.textContent = 'sincronizat'; }
+}
+
+function normalizeState(nextState) {
+  if (!nextState || typeof nextState !== 'object') return { grozi: {}, ralu: {} };
+  return {
+    grozi: nextState.grozi && typeof nextState.grozi === 'object' ? nextState.grozi : {},
+    ralu: nextState.ralu && typeof nextState.ralu === 'object' ? nextState.ralu : {},
+  };
+}
+
+async function loadRemoteState() {
+  if (!CAN_USE_SERVER_SYNC) return false;
+  const response = await fetch(STATE_ENDPOINT, { cache: 'no-store' });
+  if (!response.ok) throw new Error('Nu am putut încărca starea.');
+  const data = await response.json();
+  state = normalizeState(data.state);
+  return true;
+}
+
+function loadLocalState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) state = normalizeState(JSON.parse(raw));
 }
 
 async function loadState() {
   try {
-    const r = await window.storage.get(STORAGE_KEY, true);
-    if (r && r.value) state = JSON.parse(r.value);
-  } catch (e) {}
-  if (!state.grozi) state.grozi = {};
-  if (!state.ralu) state.ralu = {};
+    const loadedRemote = await loadRemoteState();
+    if (!loadedRemote) {
+      loadLocalState();
+      setSyncStatus('local');
+    }
+  } catch (e) {
+    try { loadLocalState(); } catch (err) {}
+    setSyncStatus(CAN_SYNC_REMOTE ? 'error' : 'local');
+  }
 
   try {
-    const r = await window.storage.get(ACTIVE_DAY_KEY, true);
-    if (r && r.value) activeDay = r.value;
+    const savedDay = localStorage.getItem(ACTIVE_DAY_KEY);
+    if (savedDay) activeDay = savedDay;
   } catch (e) {}
 }
 
@@ -754,9 +784,20 @@ async function saveState() {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
     try {
-      await window.storage.set(STORAGE_KEY, JSON.stringify(state), true);
-      setSyncStatus('ok');
+      if (CAN_USE_SERVER_SYNC) {
+        const response = await fetch(STATE_ENDPOINT, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ state }),
+        });
+        if (!response.ok) throw new Error('Nu am putut salva starea.');
+        setSyncStatus('ok');
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        setSyncStatus('local');
+      }
     } catch (e) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
       setSyncStatus('error');
     }
   }, 400);
@@ -764,21 +805,28 @@ async function saveState() {
 
 async function saveActiveDay() {
   try {
-    await window.storage.set(ACTIVE_DAY_KEY, activeDay, true);
+    localStorage.setItem(ACTIVE_DAY_KEY, activeDay);
   } catch (e) {}
 }
 
 async function refreshFromStorage() {
   try {
-    const r = await window.storage.get(STORAGE_KEY, true);
-    if (r && r.value) {
-      const newState = JSON.parse(r.value);
+    let newState = null;
+    if (CAN_USE_SERVER_SYNC) {
+      const response = await fetch(STATE_ENDPOINT, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Nu am putut reîmprospăta starea.');
+      const data = await response.json();
+      newState = normalizeState(data.state);
+    } else {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) newState = normalizeState(JSON.parse(raw));
+    }
+
+    if (newState) {
       const newStr = JSON.stringify(newState);
       const oldStr = JSON.stringify(state);
       if (newStr !== oldStr) {
         state = newState;
-        if (!state.grozi) state.grozi = {};
-        if (!state.ralu) state.ralu = {};
         renderAll();
       }
     }
@@ -975,12 +1023,12 @@ document.addEventListener('visibilitychange', () => {
 
 setInterval(() => {
   if (!document.hidden) refreshFromStorage();
-}, 20000);
+}, 5000);
 
 (async () => {
   await loadState();
   renderAll();
-  setSyncStatus('ok');
+  setSyncStatus(CAN_SYNC_REMOTE ? 'ok' : 'local');
 })();
 </script>
 </body>
